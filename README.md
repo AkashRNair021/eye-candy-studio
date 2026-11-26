@@ -1,33 +1,44 @@
-# Eye Candy Studio — 3D Chrome & Optical Engine
+# Eye Candy Studio
 
-A browser-native reconstruction of Exposure Software's legendary Eye Candy procedural chrome, bevel, and equirectangular optical reflection engine.
+A browser-based 3D chrome, bevel, and optical reflection engine inspired by classic graphics software.
 
-![Eye Candy Studio](https://raw.githubusercontent.com/thir3tythree/eye/main/public/preview.png)
+## Features
 
-## Overview
+- **Procedural 3D Chrome & Bevels**: Real-time continuous distance transform and surface normal calculations.
+- **Environment Reflection Maps**: 46 spherical reflection maps (horizons, metals, sunsets, landscapes).
+- **57 Presets**: Authentic presets across Chrome, Bevel, Glass, and Metal.
+- **Custom Assets**: Support for custom fonts (.ttf, .otf, .woff, .fml) and transparent PNG silhouettes.
+- **HiDPI Retina Export**: High-resolution PNG export with transparency.
 
-Eye Candy Studio implements an optical rendering pipeline directly on HTML5 Canvas:
-- **Continuous 2D Vector Distance Propagation**: 8-point Euclidean distance transform ($d = \sqrt{\Delta x^2 + \Delta y^2}$) eliminating stepped polygonal ridges.
-- **Surface Normal Derivation**: 8-tap Sobel filter derivation with gradient-normalized surface vectors.
-- **Equirectangular Polar Optics**: 3D ray reflection projection ($\theta = \text{atan2}(R_x, -R_z)$, $\phi = \arcsin(R_y)$) onto 46 spherical reflection textures.
-- **57 Authentic Eye Candy Presets**: Reverse-engineered exact XML parameter presets across Bevel, Chrome, Glass, and Metal.
-- **HiDPI Retina Output**: Real-time rendering with instant HiDPI PNG export.
+## Getting Started
 
-## Quick Start
+### Prerequisites
 
-```bash
-# Clone the repository
-git clone https://github.com/YOUR_USERNAME/eye-candy-studio.git
-cd eye-candy-studio
+- [Node.js](https://nodejs.org/) (v16 or newer)
 
-# Start the local server
-node server.js
-```
+### Installation & Run
 
-Open your browser at:
-- **Landing Page**: `http://localhost:3000/` or `http://localhost:3000/landing`
-- **Studio Creative Suite**: `http://localhost:3000/studio`
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/your-username/eye-candy-studio.git
+   cd eye-candy-studio
+   ```
+
+2. Start the server:
+   ```bash
+   node server.js
+   ```
+
+3. Open your browser:
+   - **Landing Page**: [http://localhost:3000](http://localhost:3000)
+   - **Studio App**: [http://localhost:3000/studio](http://localhost:3000/studio)
+
+## Tech Stack
+
+- Native Node.js HTTP server
+- HTML5 Canvas & 2D Context API
+- Vanilla JavaScript (zero external dependencies)
 
 ## Creator
 
-Created by [@thir3tythree](https://www.instagram.com/thir3tythree/).
+Built by [@thir3tythree](https://www.instagram.com/thir3tythree/).
