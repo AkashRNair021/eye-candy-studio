@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eye Candy Studio — 3D Surface & Optical Suite</title>
+  
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-app: #0c0c0e;
+      --bg-panel: #131317;
+      --bg-surface: #1a1a21;
+      --bg-hover: #22222b;
+      --border-subtle: #1f1f27;
+      --border-medium: #2a2a36;
+      --border-focus: #38bdf8;
+      --text-main: #f4f4f7;
+      --text-sub: #9ca3af;
+      --text-dim: #606470;
+      --accent-cyan: #38bdf8;
+      --accent-active: #0284c7;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-code: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Studio Header */
+    .studio-header {
+      height: 48px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 10;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .brand-cube {
+      width: 22px;
+      height: 22px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-crumb {
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-medium);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+
+    .btn-header:hover {
+      background: var(--bg-hover);
+      border-color: #3e3e50;
+    }
+
+    .btn-header.primary {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      border-color: rgba(255,255,255,0.2);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-header.primary:hover {
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    }
+
+    /* Workspace Body: 3-Column Split */
+    .studio-body {
+      flex: 1;
+      display: flex;
+      background: var(--bg-app);
+      overflow: hidden;
+    }
+
+    /* 1. Left Sidebar: Presets Library */
+    .sidebar-presets {
+      width: 260px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      height: 38px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sub);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .preset-filter {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .preset-search {
+      width: 100%;
+      height: 28px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      border-radius: 6px;
+      color: #fff;
+      font-size: 11.5px;
+      padding: 0 10px;
+      outline: none;
+    }
+
+    .preset-search:focus {
+      border-color: var(--border-focus);
+    }
+
+    .presets-tree-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .presets-tree-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .presets-tree-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-medium);
+      border-radius: 3px;
+    }
+
+    .tree-folder {
+      margin-bottom: 4px;
+    }
+
+    .tree-folder-title {
+      padding: 6px 10px;
+      border-radius: 5px;
+      color: var(--text-sub);
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .tree-folder-title:hover {
+      background: var(--bg-surface);
+      color: var(--text-main);
+    }
+
+    .tree-children {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      padding-left: 12px;
+      margin-top: 2px;
+    }
+
+    .preset-pill {
+      padding: 5px 12px;
+      border-radius: 5px;
+      color: var(--text-sub);
+      font-size: 11.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.12s;
+    }
+
+    .preset-pill:hover {
+      background: var(--bg-surface);
+      color: #fff;
+    }
+
+    .preset-pill.active {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+
+    /* 2. Center Viewport Area */
+    .viewport-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #09090b;
+      position: relative;
+    }
+
+    .viewport-controls {
+      height: 38px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+    }
+
+    .viewport-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-code);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .viewport-zoom {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zoom-btn {
+      background: transparent;
+      border: 1px solid var(--border-medium);
+      color: var(--text-sub);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .zoom-btn:hover {
+      background: var(--bg-surface);
+      color: #fff;
+    }
+
+    .canvas-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      padding: 24px;
+      background-image: 
+        linear-gradient(45deg, #101014 25%, transparent 25%), 
+        linear-gradient(-45deg, #101014 25%, transparent 25%), 
+        linear-gradient(45deg, transparent 75%, #101014 75%), 
+        linear-gradient(-45deg, transparent 75%, #101014 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    canvas#renderCanvas {
+      width: 720px;
+      height: 440px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.85);
+      border: 1px solid var(--border-medium);
+      border-radius: 8px;
+      background: transparent;
+    }
+
+    /* 3. Right Sidebar: Inspector Panel */
+    .sidebar-inspector {
+      width: 330px;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Inspector Navigation Tabs */
+    .tab-nav {
+      display: flex;
+      background: var(--bg-app);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      height: 30px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 500;
+      color: var(--text-sub);
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      font-size: 11.5px;
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-panel);
+      color: var(--accent-cyan);
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    .inspector-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .inspector-content::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .inspector-content::-webkit-scrollbar-thumb {
+      background: var(--border-medium);
+      border-radius: 3px;
+    }
+
+    /* Studio Card / Group Box */
+    .studio-group {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .studio-group-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .control-label {
+      color: var(--text-sub);
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    .control-inputs {
+      flex: 1.5;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      height: 4px;
+      accent-color: var(--accent-cyan);
+      background: var(--bg-panel);
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .num-input {
+      width: 48px;
+      height: 24px;
+      background: var(--bg-app);
+      border: 1px solid var(--border-medium);
+      border-radius: 4px;
+      color: #fff;
+      font-family: var(--font-code);
+      font-size: 11px;
+      text-align: right;
+      padding: 0 6px;
+    }
+
+    .num-input:focus {
+      outline: none;
+      border-color: var(--border-focus);
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      height: 28px;
+      background: var(--bg-app);
+      border: 1px solid var(--border-medium);
+      border-radius: 6px;
+      color: #fff;
+      font-size: 11.5px;
+      padding: 0 8px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--border-focus);
+    }
+
+    /* Lighting Ball Widget */
+    .lighting-container {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 6px 0;
+    }
+
+    .lighting-ball {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #9ca3af 45%, #18181f 85%, #09090b 100%);
+      border: 1px solid var(--border-medium);
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.8), 0 4px 12px rgba(0,0,0,0.5);
+      cursor: crosshair;
+      position: relative;
+    }
+
+    .lighting-indicator {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid #fff;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+    }
+
+    .lighting-readout {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-sub);
+      font-family: var(--font-code);
+    }
+
+    /* Curve Canvas */
+    .curve-canvas {
+      width: 100%;
+      height: 60px;
+      background: var(--bg-app);
+      border: 1px solid var(--border-medium);
+      border-radius: 6px;
+      margin-top: 6px;
+    }
+
+    /* Hidden file inputs */
+    .hidden-file {
+      display: none;
+    }
+
+    /* Mode Pill Toggle */
+    .mode-toggle {
+      display: flex;
+      background: var(--bg-app);
+      border: 1px solid var(--border-medium);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-pill {
+      flex: 1;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-sub);
+      border-radius: 4px;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      transition: all 0.12s;
+    }
+
+    .mode-pill.active {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    /* Responsive & Mobile Layout */
+    .mobile-nav-toggle {
+      display: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      color: var(--text-main);
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    @media (max-width: 1024px) {
+      .sidebar-presets {
+        width: 220px;
+      }
+      .sidebar-inspector {
+        width: 310px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .mobile-nav-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .sidebar-presets {
+        position: fixed;
+        top: 48px;
+        bottom: 0;
+        left: 0;
+        z-index: 50;
+        transform: translateX(-100%);
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: 4px 0 24px rgba(0,0,0,0.5);
+      }
+
+      .sidebar-presets.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-inspector {
+        width: 100%;
+        max-width: 340px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .studio-body {
+        flex-direction: column;
+      }
+      .sidebar-inspector {
+        max-width: 100%;
+        height: 380px;
+        border-left: none;
+        border-top: 1px solid var(--border-subtle);
+      }
+      .viewport-center {
+        min-height: 280px;
+      }
+      .brand-crumb {
+        display: none;
+      }
+    }
+
+    /* Instagram Gate Modal */
+    .ig-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 9, 12, 0.88);
+      backdrop-filter: blur(14px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 1;
+      visibility: visible;
+      transition: all 0.25s ease;
+    }
+
+    .ig-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .ig-modal {
+      width: 100%;
+      max-width: 440px;
+      background: #141419;
+      border: 1px solid #2a2a38;
+      border-radius: 14px;
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.04);
+      position: relative;
+    }
+
+    .ig-badge-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(220, 39, 67, 0.35);
+    }
+
+    .ig-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.3px;
+      margin-bottom: 8px;
+    }
+
+    .ig-subtitle {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .ig-handle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1a1a24;
+      border: 1px solid #323245;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-family: var(--font-code);
+      font-size: 12px;
+      color: #38bdf8;
+      margin-bottom: 24px;
+    }
+
+    .ig-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-ig-follow {
+      width: 100%;
+      height: 42px;
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-ig-follow:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(220, 39, 67, 0.45);
+    }
+
+    .btn-ig-verify {
+      width: 100%;
+      height: 40px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-medium);
+      font-size: 12.5px;
+      font-weight: 500;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-ig-verify:hover {
+      background: var(--bg-hover);
+      border-color: #3e3e52;
+    }
+
+    .ig-status-msg {
+      font-size: 11.5px;
+      margin-top: 12px;
+      color: var(--text-dim);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Instagram Gate Modal -->
+  <div id="igGateOverlay" class="ig-overlay">
+    <div class="ig-modal">
+      <div class="ig-badge-icon">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+      </div>
+      <h2 class="ig-title">Creator Access Gate</h2>
+      <p class="ig-subtitle">
+        Eye Candy Studio is an open-source labor of love. Follow on Instagram to unlock the full 3D rendering suite — your support gives me the motivation to build more!
+      </p>
+      <div class="ig-handle-pill">
+        <span>📸</span>
+        <span>@thir3tythree</span>
+      </div>
+      <div class="ig-actions">
+        <a id="igFollowLink" href="https://www.instagram.com/thir3tythree/" target="_blank" rel="noopener noreferrer" class="btn-ig-follow">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+          <span>1. Follow on Instagram</span>
+        </a>
+        <button id="igUnlockedBtn" class="btn-ig-verify">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>2. I've Followed — Enter Studio</span>
+        </button>
+      </div>
+      <div id="igStatusNotice" class="ig-status-msg">Click follow above to unlock access.</div>
+    </div>
+  </div>
+
+  <!-- Top Studio Header -->
+  <header class="studio-header">
+    <div class="header-left">
+      <button class="mobile-nav-toggle" id="togglePresetsDrawer" aria-label="Toggle Presets Drawer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        <span>Presets</span>
+      </button>
+      <a href="/landing" class="header-brand">
+        <div class="brand-cube">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+        </div>
+        <span class="brand-name">Eye Candy Studio</span>
+      </a>
+      <span class="brand-crumb">&bull; Professional 3D Optical Engine</span>
+    </div>
+
+    <div class="header-actions">
+      <label for="fontFileInput" class="btn-header">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+        <span>Load Font / FML</span>
+      </label>
+      <input type="file" id="fontFileInput" class="hidden-file" accept=".ttf,.otf,.woff,.woff2,.fml,.json,.xml">
+
+      <label for="imageFileInput" class="btn-header">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+        <span>Load PNG</span>
+      </label>
+      <input type="file" id="imageFileInput" class="hidden-file" accept=".png,.jpg,.jpeg,.webp,.svg">
+
+      <a href="https://www.instagram.com/thir3tythree/" target="_blank" rel="noopener noreferrer" class="btn-header" style="border-color: rgba(220, 39, 67, 0.4); background: rgba(220, 39, 67, 0.08); color: #f43f5e;" title="Follow creator on Instagram">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+        <span>@thir3tythree</span>
+      </a>
+
+      <button id="exportBtn" class="btn-header primary">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        <span>Export PNG (HiDPI)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Workspace Body -->
+  <div class="studio-body">
+
+    <!-- 1. Left Presets Sidebar -->
+    <aside class="sidebar-presets">
+      <div class="panel-header">
+        <span>Presets Library</span>
+        <span style="font-family: var(--font-code); color: var(--accent-cyan);">57</span>
+      </div>
+      <div class="preset-filter">
+        <input type="text" id="presetSearch" class="preset-search" placeholder="Search presets...">
+      </div>
+      <div class="presets-tree-scroll" id="presetsTree">
+        <!-- Rendered via /api/presets -->
+      </div>
+    </aside>
+
+    <!-- 2. Center Viewport -->
+    <main class="viewport-center">
+      <div class="viewport-controls">
+        <div class="viewport-meta">
+          <span id="canvasResLabel">1440 &times; 880 (Retina 2&times;)</span>
+          <span>&bull;</span>
+          <span id="activePresetBadge" style="color: var(--accent-cyan);">Round, Cliff</span>
+        </div>
+        <div class="viewport-zoom">
+          <button class="zoom-btn" id="zoomFit">Fit</button>
+          <button class="zoom-btn" id="zoom100">100%</button>
+        </div>
+      </div>
+      <div class="canvas-stage">
+        <canvas id="renderCanvas" width="1440" height="880"></canvas>
+      </div>
+    </main>
+
+    <!-- 3. Right Inspector Sidebar -->
+    <aside class="sidebar-inspector">
+      <div class="tab-nav">
+        <button class="tab-btn active" data-tab="basic">Basic</button>
+        <button class="tab-btn" data-tab="lighting">Lighting</button>
+        <button class="tab-btn" data-tab="bevel">Bevel</button>
+      </div>
+
+      <!-- Tab: Basic -->
+      <div class="inspector-content" id="tab-basic">
+        
+        <div class="studio-group">
+          <div class="studio-group-title">
+            <span>Input Type</span>
+          </div>
+          <div class="mode-toggle">
+            <button id="modeTextBtn" class="mode-pill active">Text Typography</button>
+            <button id="modeImageBtn" class="mode-pill">PNG / Logo</button>
+          </div>
+
+          <!-- Text Mode Inputs -->
+          <div id="textModeControls">
+            <div class="control-row" style="margin-top: 4px;">
+              <input type="text" id="textInput" value="EYE CANDY">
+            </div>
+            <div class="control-row" style="margin-top: 10px;">
+              <span class="control-label">Font</span>
+              <select id="fontSelect" style="flex: 1.6;">
+                <option value="-apple-system, BlinkMacSystemFont, sans-serif">Apple System Sans</option>
+                <option value="Impact, sans-serif" selected>Impact (Bold Display)</option>
+                <option value="'Arial Black', sans-serif">Arial Black</option>
+                <option value="Georgia, serif">Georgia Serif</option>
+                <optgroup label="Custom / FML Fonts" id="customFontOptGroup"></optgroup>
+              </select>
+            </div>
+            <div class="control-row" style="margin-top: 10px;">
+              <span class="control-label">Size</span>
+              <div class="control-inputs">
+                <input type="range" id="fontSizeSlider" min="36" max="130" value="82">
+                <input type="text" id="fontSizeVal" class="num-input" value="82">
+              </div>
+            </div>
+          </div>
+
+          <!-- Image Mode Inputs -->
+          <div id="imageModeControls" style="display: none; flex-direction: column; gap: 10px;">
+            <label for="imageInputInline" class="btn-header" style="justify-content: center; height: 32px;">
+              Choose PNG Image File...
+            </label>
+            <input type="file" id="imageInputInline" class="hidden-file" accept=".png,.jpg,.jpeg,.webp,.svg">
+            <div id="imageLoadedStatus" style="font-size: 11px; color: var(--text-dim); line-height: 1.4;">
+              Supports transparent PNG logos, icons, and silhouettes.
+            </div>
+            <div class="control-row">
+              <span class="control-label">Scale</span>
+              <div class="control-inputs">
+                <input type="range" id="imageScaleSlider" min="10" max="150" value="80">
+                <input type="text" id="imageScaleVal" class="num-input" value="80%">
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="studio-group">
+          <div class="studio-group-title">
+            <span>Reflection Map</span>
+            <span style="font-size: 10px; color: var(--text-dim);">46 Maps</span>
+          </div>
+          <div class="control-row">
+            <select id="envMapSelect">
+              <!-- Dynamically populated from /api/maps -->
+            </select>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center; margin-top: 2px;">
+            <img id="mapThumb" style="width: 44px; height: 44px; border-radius: 4px; border: 1px solid var(--border-medium); object-fit: cover;" src="" alt="Thumbnail">
+            <div style="font-size: 11px; color: var(--text-sub); overflow: hidden; text-overflow: ellipsis;">
+              Active Horizon:<br>
+              <span id="mapFileName" style="color: var(--accent-cyan); font-family: var(--font-code);">Nature - Cliff.jpg</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-group">
+          <div class="studio-group-title">
+            <span>Surface Tint</span>
+          </div>
+          <div class="control-row">
+            <span class="control-label">Amount</span>
+            <div class="control-inputs">
+              <input type="range" id="tintAmount" min="0" max="100" value="0">
+              <input type="text" id="tintAmountVal" class="num-input" value="0%">
+            </div>
+          </div>
+          <div class="control-row">
+            <span class="control-label">Color</span>
+            <input type="color" id="tintColor" value="#ffc83b" style="width: 50px; height: 26px; border: 1px solid var(--border-medium); border-radius: 4px; cursor: pointer; padding: 1px; background: transparent;">
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Tab: Lighting -->
+      <div class="inspector-content" id="tab-lighting" style="display: none;">
+        
+        <div class="studio-group">
+          <div class="studio-group-title">
+            <span>Directional Light</span>
+          </div>
+          <div class="lighting-container">
+            <div class="lighting-ball" id="lightingBall">
+              <div class="lighting-indicator" id="lightingIndicator"></div>
+            </div>
+            <div class="lighting-readout">
+              <div>AZIMUTH: <span id="azimuthText" style="color: #fff;">135°</span></div>
+              <div>ELEVATION: <span id="elevationText" style="color: #fff;">45°</span></div>
+              <div style="color: var(--text-dim); margin-top: 2px;">Drag 3D sphere</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-group">
+          <div class="studio-group-title">
+            <span>Photometric Parameters</span>
+          </div>
+          <div class="control-row">
+            <span class="control-label">Azimuth</span>
+            <div class="control-inputs">
+              <input type="range" id="lightAzimuth" min="0" max="360" value="135">
+              <input type="text" id="lightAzimuthVal" class="num-input" value="135°">
+            </div>
+          </div>
+          <div class="control-row">
+            <span class="control-label">Elevation</span>
+            <div class="control-inputs">
+              <input type="range" id="lightElevation" min="10" max="85" value="45">
+              <input type="text" id="lightElevationVal" class="num-input" value="45°">
+            </div>
+          </div>
+          <div class="control-row">
+            <span class="control-label">Specular</span>
+            <div class="control-inputs">
+              <input type="range" id="shininess" min="10" max="100" value="75">
+              <input type="text" id="shininessVal" class="num-input" value="75%">
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Tab: Bevel -->
+      <div class="inspector-content" id="tab-bevel" style="display: none;">
+        
+        <div class="studio-group">
+          <div class="studio-group-title">
+            <span>Bevel Geometry</span>
+          </div>
+          <div class="control-row">
+            <span class="control-label">Width</span>
+            <div class="control-inputs">
+              <input type="range" id="bevelWidth" min="4" max="75" value="26">
+              <input type="text" id="bevelWidthVal" class="num-input" value="26 px">
+            </div>
+          </div>
+          <div class="control-row">
+            <span class="control-label">Height</span>
+            <div class="control-inputs">
+              <input type="range" id="bevelHeight" min="10" max="100" value="50">
+              <input type="text" id="bevelHeightVal" class="num-input" value="50">
+            </div>
+          </div>
+          <div class="control-row">
+            <span class="control-label">Smoothness</span>
+            <div class="control-inputs">
+              <input type="range" id="smoothness" min="1" max="25" value="10">
+              <input type="text" id="smoothnessVal" class="num-input" value="10">
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-group">
+          <div class="studio-group-title">
+            <span>Profile Curve</span>
+          </div>
+          <div class="control-row">
+            <select id="bevelProfileSelect">
+              <option value="round" selected>Round / Spherical</option>
+              <option value="gentle_round">Gentle Round</option>
+              <option value="flat_edge">Flat Edge</option>
+              <option value="gentle_flat">Gentle Flat</option>
+              <option value="sharp">Sharp / Pyramid</option>
+              <option value="cliff">Cliff (Multi-Tier)</option>
+              <option value="ridge">Center Ridge</option>
+              <option value="carved_stone">Carved Stone</option>
+              <option value="concave">Concave (Scoop)</option>
+              <option value="smooth_rim">Smooth Raised Rim</option>
+              <option value="double_edge">Smooth Double Edge</option>
+              <option value="ripple_edge">Double Ripple Edge</option>
+              <option value="lumpy">Lumpy</option>
+              <option value="pits">Pits (Inverse)</option>
+              <option value="button">Pill Button</option>
+              <option value="cushion">Cushion</option>
+            </select>
+          </div>
+          <canvas class="curve-canvas" id="curveCanvas" width="280" height="60"></canvas>
+        </div>
+
+      </div>
+
+    </aside>
+
+  </div>
+
+  <script>
+    const canvas = document.getElementById('renderCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    // UI Input Elements
+    const textInput = document.getElementById('textInput');
+    const fontSelect = document.getElementById('fontSelect');
+    const fontSizeSlider = document.getElementById('fontSizeSlider');
+    const fontSizeVal = document.getElementById('fontSizeVal');
+    const fontFileInput = document.getElementById('fontFileInput');
+    const customFontOptGroup = document.getElementById('customFontOptGroup');
+
+    const envMapSelect = document.getElementById('envMapSelect');
+    const mapThumb = document.getElementById('mapThumb');
+    const mapFileName = document.getElementById('mapFileName');
+    const presetsTree = document.getElementById('presetsTree');
+    const presetSearch = document.getElementById('presetSearch');
+    const activePresetBadge = document.getElementById('activePresetBadge');
+
+    const bevelProfileSelect = document.getElementById('bevelProfileSelect');
+    const bevelWidth = document.getElementById('bevelWidth');
+    const bevelWidthVal = document.getElementById('bevelWidthVal');
+    const bevelHeight = document.getElementById('bevelHeight');
+    const bevelHeightVal = document.getElementById('bevelHeightVal');
+    const smoothness = document.getElementById('smoothness');
+    const smoothnessVal = document.getElementById('smoothnessVal');
+    const curveCanvas = document.getElementById('curveCanvas');
+    const cctx = curveCanvas.getContext('2d');
+
+    const lightAzimuth = document.getElementById('lightAzimuth');
+    const lightAzimuthVal = document.getElementById('lightAzimuthVal');
+    const lightElevation = document.getElementById('lightElevation');
+    const lightElevationVal = document.getElementById('lightElevationVal');
+    const shininess = document.getElementById('shininess');
+    const shininessVal = document.getElementById('shininessVal');
+
+    const tintAmount = document.getElementById('tintAmount');
+    const tintAmountVal = document.getElementById('tintAmountVal');
+    const tintColor = document.getElementById('tintColor');
+
+    const lightingBall = document.getElementById('lightingBall');
+    const lightingIndicator = document.getElementById('lightingIndicator');
+    const azimuthText = document.getElementById('azimuthText');
+    const elevationText = document.getElementById('elevationText');
+
+    const exportBtn = document.getElementById('exportBtn');
+
+    // Input Mode Elements (Text vs PNG Image)
+    let currentInputMode = 'text'; // 'text' or 'image'
+    let loadedUserImage = null;
+
+    const modeTextBtn = document.getElementById('modeTextBtn');
+    const modeImageBtn = document.getElementById('modeImageBtn');
+    const textModeControls = document.getElementById('textModeControls');
+    const imageModeControls = document.getElementById('imageModeControls');
+    const imageFileInput = document.getElementById('imageFileInput');
+    const imageInputInline = document.getElementById('imageInputInline');
+    const imageLoadedStatus = document.getElementById('imageLoadedStatus');
+    const imageScaleSlider = document.getElementById('imageScaleSlider');
+    const imageScaleVal = document.getElementById('imageScaleVal');
+
+    modeTextBtn.addEventListener('click', () => {
+      currentInputMode = 'text';
+      modeTextBtn.classList.add('active');
+      modeImageBtn.classList.remove('active');
+      textModeControls.style.display = 'block';
+      imageModeControls.style.display = 'none';
+      render();
+    });
+
+    modeImageBtn.addEventListener('click', () => {
+      currentInputMode = 'image';
+      modeImageBtn.classList.add('active');
+      modeTextBtn.classList.remove('active');
+      imageModeControls.style.display = 'flex';
+      textModeControls.style.display = 'none';
+      render();
+    });
+
+    imageScaleSlider.addEventListener('input', (e) => {
+      imageScaleVal.value = `${e.target.value}%`;
+      render();
+    });
+    imageScaleVal.addEventListener('change', (e) => {
+      imageScaleSlider.value = parseInt(e.target.value, 10) || 80;
+      render();
+    });
+
+    function handleImageFileUpload(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedUserImage = img;
+          loadedUserImage.name = file.name;
+          imageLoadedStatus.textContent = `Active: ${file.name} (${img.width}x${img.height})`;
+          modeImageBtn.click();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    imageFileInput.addEventListener('change', (e) => handleImageFileUpload(e.target.files[0]));
+    imageInputInline.addEventListener('change', (e) => handleImageFileUpload(e.target.files[0]));
+
+    // Tab Navigation
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.inspector-content').forEach(c => c.style.display = 'none');
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).style.display = 'flex';
+        if (btn.dataset.tab === 'bevel') drawCurvePreview();
+      });
+    });
+
+    // Exact Eye Candy Bevel Curve Profiles
+    function applyBevelProfile(d, profile) {
+      d = Math.max(0, Math.min(1, d));
+      switch (profile) {
+        case 'round': return Math.sin(d * Math.PI * 0.5);
+        case 'gentle_round': return Math.pow(Math.sin(d * Math.PI * 0.5), 0.75);
+        case 'flat_edge': return d < 0.4 ? (d / 0.4) : 1.0;
+        case 'gentle_flat': return d < 0.6 ? Math.sin((d / 0.6) * Math.PI * 0.5) : 1.0;
+        case 'sharp': return d;
+        case 'cliff':
+          if (d < 0.35) return Math.sin((d / 0.35) * Math.PI * 0.5) * 0.55;
+          if (d < 0.7) return 0.55 + 0.1 * Math.sin(((d - 0.35) / 0.35) * Math.PI);
+          return 0.65 + 0.35 * Math.sin(((d - 0.7) / 0.3) * Math.PI * 0.5);
+        case 'ridge': return Math.sin(d * Math.PI * 0.5);
+        case 'carved_stone': return Math.pow(d, 0.4);
+        case 'concave': return 1.0 - Math.cos(d * Math.PI * 0.5);
+        case 'smooth_rim': return d < 0.4 ? Math.sin((d / 0.4) * Math.PI * 0.5) * 1.15 : 1.15 - ((d - 0.4) / 0.6) * 0.15;
+        case 'double_edge': return 0.5 * (1.0 - Math.cos(d * Math.PI * 2.0));
+        case 'ripple_edge': return d + Math.sin(d * Math.PI * 4.0) * 0.08;
+        case 'lumpy': return d + Math.sin(d * Math.PI * 3.0) * 0.06;
+        case 'pits': return 1.0 - Math.sin(d * Math.PI * 0.5);
+        case 'button': return Math.sqrt(1 - Math.pow(1 - d, 2));
+        case 'cushion': return 0.5 * (1.0 - Math.cos(d * Math.PI));
+        default: return d;
+      }
+    }
+
+    // Draw Bevel Curve Preview
+    function drawCurvePreview() {
+      const w = curveCanvas.width;
+      const h = curveCanvas.height;
+      cctx.clearRect(0, 0, w, h);
+      cctx.strokeStyle = '#22222d';
+      cctx.lineWidth = 1;
+      cctx.beginPath();
+      cctx.moveTo(0, h / 2); cctx.lineTo(w, h / 2);
+      cctx.stroke();
+
+      cctx.strokeStyle = '#38bdf8';
+      cctx.lineWidth = 2;
+      cctx.beginPath();
+      const profile = bevelProfileSelect.value;
+      for (let x = 0; x < w; x++) {
+        const d = x / w;
+        const val = applyBevelProfile(d, profile);
+        const y = h - (val * (h - 12) + 6);
+        if (x === 0) cctx.moveTo(x, y);
+        else cctx.lineTo(x, y);
+      }
+      cctx.stroke();
+    }
+
+    // Interactive LightingBall Control
+    let isDraggingBall = false;
+    function updateLightingBallUI(az, el) {
+      const radius = 38;
+      const radAz = (az * Math.PI) / 180;
+      const radEl = (el * Math.PI) / 180;
+      const dist = Math.cos(radEl) * (radius - 10);
+      const bx = radius + Math.cos(radAz) * dist;
+      const by = radius - Math.sin(radAz) * dist;
+
+      lightingIndicator.style.left = `${bx}px`;
+      lightingIndicator.style.top = `${by}px`;
+      azimuthText.textContent = `${az}°`;
+      elevationText.textContent = `${el}°`;
+      lightAzimuth.value = az;
+      lightAzimuthVal.value = `${az}°`;
+      lightElevation.value = el;
+      lightElevationVal.value = `${el}°`;
+    }
+
+    lightingBall.addEventListener('mousedown', (e) => {
+      isDraggingBall = true;
+      handleBallMove(e);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (isDraggingBall) handleBallMove(e);
+    });
+    window.addEventListener('mouseup', () => { isDraggingBall = false; });
+
+    function handleBallMove(e) {
+      const rect = lightingBall.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = e.clientX - cx;
+      const dy = -(e.clientY - cy);
+      let angle = Math.atan2(dy, dx) * 180 / Math.PI;
+      if (angle < 0) angle += 360;
+      const dist = Math.min(38, Math.sqrt(dx * dx + dy * dy));
+      const el = Math.round(Math.asin(1.0 - (dist / 38)) * 180 / Math.PI);
+      const az = Math.round(angle);
+      updateLightingBallUI(az, Math.max(10, Math.min(85, el)));
+      render();
+    }
+
+    // Environment Maps
+    let loadedMapImg = null;
+    const mapCache = new Map();
+
+    async function loadReflectionMapsList() {
+      try {
+        const res = await fetch('/api/maps');
+        const list = await res.json();
+        envMapSelect.innerHTML = '';
+        list.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m;
+          opt.textContent = m;
+          if (m === 'Nature - Cliff.jpg') opt.selected = true;
+          envMapSelect.appendChild(opt);
+        });
+        loadActiveMap();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function loadActiveMap() {
+      const name = envMapSelect.value || 'Nature - Cliff.jpg';
+      mapFileName.textContent = name;
+      mapThumb.src = '/maps/' + encodeURIComponent(name);
+
+      if (mapCache.has(name)) {
+        loadedMapImg = mapCache.get(name);
+        render();
+        return;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        const w = Math.max(512, img.naturalWidth || 512);
+        const h = Math.max(512, img.naturalHeight || 512);
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const cx = c.getContext('2d');
+        cx.drawImage(img, 0, 0, w, h);
+        const imgData = cx.getImageData(0, 0, w, h);
+        mapCache.set(name, imgData);
+        loadedMapImg = imgData;
+        render();
+      };
+      img.onerror = () => {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const cx = c.getContext('2d');
+        const grad = cx.createLinearGradient(0, 0, 0, 512);
+        grad.addColorStop(0.0, '#102040');
+        grad.addColorStop(0.48, '#4a7aa8');
+        grad.addColorStop(0.50, '#ffffff');
+        grad.addColorStop(0.52, '#a7431e');
+        grad.addColorStop(1.0, '#100a08');
+        cx.fillStyle = grad;
+        cx.fillRect(0, 0, 512, 512);
+        loadedMapImg = cx.getImageData(0, 0, 512, 512);
+        render();
+      };
+      img.src = '/maps/' + encodeURIComponent(name);
+    }
+
+    // Load Alien Skin Factory Presets
+    let allPresetsData = {};
+    async function loadPresets() {
+      try {
+        const res = await fetch('/api/presets');
+        allPresetsData = await res.json();
+        renderPresetsTree(allPresetsData);
+      } catch (e) {
+        console.warn('Could not load presets:', e);
+      }
+    }
+
+    function renderPresetsTree(categories, filterText = '') {
+      presetsTree.innerHTML = '';
+      const filter = filterText.toLowerCase();
+
+      for (const [catName, items] of Object.entries(categories)) {
+        const filteredItems = filter ? items.filter(i => i.name.toLowerCase().includes(filter)) : items;
+        if (filteredItems.length === 0) continue;
+
+        const folder = document.createElement('div');
+        folder.className = 'tree-folder';
+
+        const title = document.createElement('div');
+        title.className = 'tree-folder-title';
+        title.innerHTML = `<span>▼</span> <span>${catName}</span> <span style="margin-left:auto; font-size:10px; color:var(--text-dim);">${filteredItems.length}</span>`;
+
+        const children = document.createElement('div');
+        children.className = 'tree-children';
+
+        filteredItems.forEach(item => {
+          const pill = document.createElement('div');
+          pill.className = 'preset-pill';
+          pill.textContent = item.name;
+          pill.addEventListener('click', () => {
+            document.querySelectorAll('.preset-pill').forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+            activePresetBadge.textContent = `${catName} &bull; ${item.name}`;
+            applyPresetData(catName, item);
+          });
+          children.appendChild(pill);
+        });
+
+        title.addEventListener('click', () => {
+          const hidden = children.style.display === 'none';
+          children.style.display = hidden ? 'flex' : 'none';
+          title.querySelector('span').textContent = hidden ? '▼' : '▶';
+        });
+
+        folder.appendChild(title);
+        folder.appendChild(children);
+        presetsTree.appendChild(folder);
+      }
+    }
+
+    presetSearch.addEventListener('input', (e) => {
+      renderPresetsTree(allPresetsData, e.target.value);
+    });
+
+    function applyPresetData(cat, preset) {
+      if (preset.map) {
+        let matched = false;
+        for (let i = 0; i < envMapSelect.options.length; i++) {
+          if (envMapSelect.options[i].value.toLowerCase() === preset.map.toLowerCase()) {
+            envMapSelect.selectedIndex = i;
+            matched = true;
+            break;
+          }
+        }
+        if (!matched) {
+          const opt = document.createElement('option');
+          opt.value = preset.map;
+          opt.textContent = preset.map;
+          opt.selected = true;
+          envMapSelect.appendChild(opt);
+        }
+        loadActiveMap();
+      }
+
+      const name = preset.name.toLowerCase();
+      if (name.includes('round')) bevelProfileSelect.value = 'round';
+      else if (name.includes('sharp')) bevelProfileSelect.value = 'sharp';
+      else if (name.includes('flat')) bevelProfileSelect.value = 'flat_edge';
+      else if (name.includes('gentle')) bevelProfileSelect.value = 'gentle_round';
+      else if (name.includes('terraced') || name.includes('cliff')) bevelProfileSelect.value = 'cliff';
+      else if (name.includes('ripple')) bevelProfileSelect.value = 'ripple_edge';
+      else if (name.includes('rim')) bevelProfileSelect.value = 'smooth_rim';
+      else bevelProfileSelect.value = 'round';
+
+      if (preset.bevelWidth) {
+        bevelWidth.value = preset.bevelWidth;
+        bevelWidthVal.value = `${preset.bevelWidth} px`;
+      }
+      if (preset.bevelHeight) {
+        bevelHeight.value = preset.bevelHeight;
+        bevelHeightVal.value = preset.bevelHeight;
+      }
+      if (preset.azimuth !== undefined && preset.elevation !== undefined) {
+        updateLightingBallUI(preset.azimuth, preset.elevation);
+      }
+      if (preset.shininess !== undefined) {
+        shininess.value = preset.shininess;
+        shininessVal.value = `${preset.shininess}%`;
+      }
+      if (preset.tint !== undefined) {
+        tintAmount.value = preset.tint;
+        tintAmountVal.value = `${preset.tint}%`;
+      }
+      if (preset.tintColor) {
+        tintColor.value = preset.tintColor;
+      }
+
+      drawCurvePreview();
+      render();
+    }
+
+    // Custom Font / FML loader
+    fontFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const fileName = file.name;
+      const ext = fileName.slice(fileName.lastIndexOf('.')).toLowerCase();
+
+      try {
+        if (ext === '.fml' || ext === '.json' || ext === '.xml') {
+          const text = await file.text();
+          let fontName = 'FMLFont_' + Date.now();
+          let fontUrl = null;
+
+          if (text.trim().startsWith('{')) {
+            const data = JSON.parse(text);
+            fontName = data.name || data.fontFamily || fontName;
+            fontUrl = data.url || data.fontUrl || data.src;
+          } else {
+            const nameMatch = text.match(/<font\s+name=["']([^"']+)["']/i) || text.match(/family[:=]\s*["']?([^"'\r\n]+)/i);
+            const urlMatch = text.match(/url=["']([^"']+)["']/i) || text.match(/src[:=]\s*["']?([^"'\r\n]+)/i);
+            if (nameMatch) fontName = nameMatch[1];
+            if (urlMatch) fontUrl = urlMatch[1];
+          }
+
+          if (fontUrl) {
+            const fontFace = new FontFace(fontName, `url(${fontUrl})`);
+            await fontFace.load();
+            document.fonts.add(fontFace);
+          }
+          registerCustomFont(fontName);
+        } else {
+          const buffer = await file.arrayBuffer();
+          const cleanName = fileName.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9_-]/g, "_");
+          const fontFace = new FontFace(cleanName, buffer);
+          await fontFace.load();
+          document.fonts.add(fontFace);
+          registerCustomFont(cleanName);
+        }
+        render();
+      } catch (err) {
+        alert('Error loading font file: ' + err.message);
+      }
+    });
+
+    function registerCustomFont(family) {
+      const opt = document.createElement('option');
+      opt.value = `'${family}', sans-serif`;
+      opt.textContent = family;
+      opt.selected = true;
+      customFontOptGroup.appendChild(opt);
+      fontSelect.value = opt.value;
+    }
+
+    // Main High-Quality Renderer
+    function render() {
+      if (!loadedMapImg) return;
+
+      const width = canvas.width;
+      const height = canvas.height;
+      ctx.clearRect(0, 0, width, height);
+
+      // Render input silhouette mask (Text or PNG Image)
+      const mCanvas = document.createElement('canvas');
+      mCanvas.width = width;
+      mCanvas.height = height;
+      const mctx = mCanvas.getContext('2d');
+
+      mctx.fillStyle = '#000000';
+      mctx.fillRect(0, 0, width, height);
+
+      if (currentInputMode === 'image' && loadedUserImage) {
+        const scale = (parseInt(imageScaleSlider.value, 10) / 100.0);
+        const imgAspect = loadedUserImage.width / loadedUserImage.height;
+        const canvasAspect = width / height;
+
+        let drawW, drawH;
+        if (imgAspect > canvasAspect) {
+          drawW = width * 0.8 * scale;
+          drawH = drawW / imgAspect;
+        } else {
+          drawH = height * 0.8 * scale;
+          drawW = drawH * imgAspect;
+        }
+
+        const drawX = (width - drawW) / 2;
+        const drawY = (height - drawH) / 2;
+
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = width;
+        tempCanvas.height = height;
+        const tctx = tempCanvas.getContext('2d');
+        tctx.drawImage(loadedUserImage, drawX, drawY, drawW, drawH);
+        const tempPixels = tctx.getImageData(0, 0, width, height).data;
+
+        const maskPixels = mctx.createImageData(width, height);
+        for (let i = 0; i < width * height; i++) {
+          const idx = i * 4;
+          const alpha = tempPixels[idx + 3];
+          let isForeground = alpha > 40;
+          if (alpha > 200) {
+            const lum = 0.299 * tempPixels[idx] + 0.587 * tempPixels[idx + 1] + 0.114 * tempPixels[idx + 2];
+            if (alpha === 255 && lum > 240) isForeground = false;
+          }
+          const val = isForeground ? 255 : 0;
+          maskPixels.data[idx] = val;
+          maskPixels.data[idx + 1] = val;
+          maskPixels.data[idx + 2] = val;
+          maskPixels.data[idx + 3] = 255;
+        }
+        mctx.putImageData(maskPixels, 0, 0);
+      } else {
+        const fontSize = parseInt(fontSizeSlider.value, 10) * 2;
+        const font = fontSelect.value;
+        mctx.fillStyle = '#ffffff';
+        mctx.font = `900 ${fontSize}px ${font}`;
+        mctx.textAlign = 'center';
+        mctx.textBaseline = 'middle';
+        mctx.fillText(textInput.value || 'EYE CANDY', width / 2, height / 2);
+      }
+
+      const maskData = mctx.getImageData(0, 0, width, height).data;
+
+      // Exact Vector Distance Transform
+      const vdx = new Float32Array(width * height);
+      const vdy = new Float32Array(width * height);
+      const isInside = new Uint8Array(width * height);
+      const distMap = new Float32Array(width * height);
+      const INF = 999999;
+
+      for (let i = 0; i < width * height; i++) {
+        isInside[i] = maskData[i * 4] > 128 ? 1 : 0;
+        if (!isInside[i]) {
+          vdx[i] = 0; vdy[i] = 0; distMap[i] = 0;
+        } else {
+          vdx[i] = INF; vdy[i] = INF; distMap[i] = INF;
+        }
+      }
+
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          const idx = y * width + x;
+          if (isInside[idx]) {
+            if (!isInside[idx - 1] || !isInside[idx + 1] || !isInside[idx - width] || !isInside[idx + width]) {
+              vdx[idx] = 0; vdy[idx] = 0; distMap[idx] = 0.5;
+            }
+          }
+        }
+      }
+
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          const idx = y * width + x;
+          if (!isInside[idx] || distMap[idx] === 0.5) continue;
+          let bestD = distMap[idx];
+          let bestVx = vdx[idx];
+          let bestVy = vdy[idx];
+
+          const neighbors = [
+            [-1, 0, idx - 1], [0, -1, idx - width],
+            [-1, -1, idx - width - 1], [1, -1, idx - width + 1]
+          ];
+          for (let n = 0; n < neighbors.length; n++) {
+            const [ox, oy, nIdx] = neighbors[n];
+            if (vdx[nIdx] !== INF) {
+              const nx = vdx[nIdx] + ox;
+              const ny = vdy[nIdx] + oy;
+              const d = Math.sqrt(nx * nx + ny * ny);
+              if (d < bestD) {
+                bestD = d; bestVx = nx; bestVy = ny;
+              }
+            }
+          }
+          distMap[idx] = bestD; vdx[idx] = bestVx; vdy[idx] = bestVy;
+        }
+      }
+
+      for (let y = height - 2; y >= 1; y--) {
+        for (let x = width - 2; x >= 1; x--) {
+          const idx = y * width + x;
+          if (!isInside[idx] || distMap[idx] === 0.5) continue;
+          let bestD = distMap[idx];
+          let bestVx = vdx[idx];
+          let bestVy = vdy[idx];
+
+          const neighbors = [
+            [1, 0, idx + 1], [0, 1, idx + width],
+            [1, 1, idx + width + 1], [-1, 1, idx + width - 1]
+          ];
+          for (let n = 0; n < neighbors.length; n++) {
+            const [ox, oy, nIdx] = neighbors[n];
+            if (vdx[nIdx] !== INF) {
+              const nx = vdx[nIdx] + ox;
+              const ny = vdy[nIdx] + oy;
+              const d = Math.sqrt(nx * nx + ny * ny);
+              if (d < bestD) {
+                bestD = d; bestVx = nx; bestVy = ny;
+              }
+            }
+          }
+          distMap[idx] = bestD; vdx[idx] = bestVx; vdy[idx] = bestVy;
+        }
+      }
+
+      // Heightmap using Bevel Profile & Bevel Height
+      const bevelMax = parseInt(bevelWidth.value, 10) * 2;
+      let heightMap = new Float32Array(width * height);
+      const profile = bevelProfileSelect.value;
+      const bHeightMult = (parseInt(bevelHeight.value, 10) / 50.0);
+      for (let i = 0; i < width * height; i++) {
+        if (isInside[i]) {
+          const normD = Math.min(distMap[i] / bevelMax, 1.0);
+          heightMap[i] = applyBevelProfile(normD, profile) * bevelMax * bHeightMult;
+        } else {
+          heightMap[i] = 0;
+        }
+      }
+
+      // Smoothness (Gaussian blur filter across heightMap)
+      const smoothLevel = parseInt(smoothness.value, 10);
+      if (smoothLevel > 1) {
+        const passes = Math.min(4, Math.ceil(smoothLevel / 5));
+        const radius = Math.max(1, Math.floor(smoothLevel / 4));
+        for (let p = 0; p < passes; p++) {
+          const tempH = new Float32Array(heightMap);
+          for (let y = 1; y < height - 1; y++) {
+            for (let x = 1; x < width - 1; x++) {
+              const idx = y * width + x;
+              if (isInside[idx]) {
+                let sum = 0, count = 0;
+                for (let dy = -radius; dy <= radius; dy++) {
+                  const ny = y + dy;
+                  if (ny >= 0 && ny < height) {
+                    for (let dx = -radius; dx <= radius; dx++) {
+                      const nx = x + dx;
+                      if (nx >= 0 && nx < width) {
+                        const nIdx = ny * width + nx;
+                        if (isInside[nIdx]) { sum += tempH[nIdx]; count++; }
+                      }
+                    }
+                  }
+                }
+                if (count > 0) heightMap[idx] = sum / count;
+              }
+            }
+          }
+        }
+      }
+
+      // Compute Normal Vectors + Reflection + Lighting
+      const outImg = ctx.createImageData(width, height);
+      const out = outImg.data;
+
+      const azRad = (parseInt(lightAzimuth.value, 10) * Math.PI) / 180;
+      const elRad = (parseInt(lightElevation.value, 10) * Math.PI) / 180;
+      const lx = Math.cos(elRad) * Math.cos(azRad);
+      const ly = Math.cos(elRad) * Math.sin(azRad);
+      const lz = Math.sin(elRad);
+
+      const shine = parseInt(shininess.value, 10);
+      const tintAmt = parseInt(tintAmount.value, 10) / 100;
+      const hex = tintColor.value;
+      const tr = parseInt(hex.slice(1, 3), 16);
+      const tg = parseInt(hex.slice(3, 5), 16);
+      const tb = parseInt(hex.slice(5, 7), 16);
+
+      const envWidth = loadedMapImg.width;
+      const envHeight = loadedMapImg.height;
+      const envBuf = loadedMapImg.data;
+
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          const idx = y * width + x;
+          const pIdx = idx * 4;
+
+          if (!isInside[idx]) {
+            out[pIdx + 3] = 0;
+            continue;
+          }
+
+          const dzdx = (
+            (heightMap[idx + 1 - width] + 2 * heightMap[idx + 1] + heightMap[idx + 1 + width]) -
+            (heightMap[idx - 1 - width] + 2 * heightMap[idx - 1] + heightMap[idx - 1 + width])
+          ) / 8.0;
+
+          const dzdy = (
+            (heightMap[idx - width - 1] + 2 * heightMap[idx - width] + heightMap[idx - width + 1]) -
+            (heightMap[idx + width - 1] + 2 * heightMap[idx + width] + heightMap[idx + width + 1])
+          ) / 8.0;
+
+          const len = Math.sqrt(dzdx * dzdx + dzdy * dzdy + 1.0);
+          const nx = -dzdx / len;
+          const ny = -dzdy / len;
+          const nz = 1.0 / len;
+
+          const ndotv = nz;
+          const rx = 2 * ndotv * nx;
+          const ry = 2 * ndotv * ny;
+          const rz = 2 * ndotv * nz - 1.0;
+
+          const theta = Math.atan2(rx, -rz);
+          const phi = Math.asin(Math.max(-1.0, Math.min(1.0, ry)));
+
+          const uNorm = (theta / (2.0 * Math.PI) + 0.5);
+          const vNorm = (0.5 - phi / Math.PI);
+
+          const uCont = uNorm * (envWidth - 1);
+          const vCont = vNorm * (envHeight - 1);
+          const u0 = Math.floor(uCont);
+          const v0 = Math.floor(vCont);
+          const u1 = (u0 + 1) % envWidth;
+          const v1 = Math.min(envHeight - 1, v0 + 1);
+          const du = uCont - u0;
+          const dv = vCont - v0;
+
+          const idx00 = (v0 * envWidth + u0) * 4;
+          const idx10 = (v0 * envWidth + u1) * 4;
+          const idx01 = (v1 * envWidth + u0) * 4;
+          const idx11 = (v1 * envWidth + u1) * 4;
+
+          const w00 = (1 - du) * (1 - dv);
+          const w10 = du * (1 - dv);
+          const w01 = (1 - du) * dv;
+          const w11 = du * dv;
+
+          const f0 = 0.85;
+          const fresnel = f0 + (1.0 - f0) * Math.pow(1.0 - ndotv, 4.0);
+
+          let r = (envBuf[idx00] * w00 + envBuf[idx10] * w10 + envBuf[idx01] * w01 + envBuf[idx11] * w11) * fresnel;
+          let g = (envBuf[idx00 + 1] * w00 + envBuf[idx10 + 1] * w10 + envBuf[idx01 + 1] * w01 + envBuf[idx11 + 1] * w11) * fresnel;
+          let b = (envBuf[idx00 + 2] * w00 + envBuf[idx10 + 2] * w10 + envBuf[idx01 + 2] * w01 + envBuf[idx11 + 2] * w11) * fresnel;
+
+          const hx = lx;
+          const hy = ly;
+          const hz = lz + 1.0;
+          const hLen = Math.sqrt(hx * hx + hy * hy + hz * hz);
+          const nDotH = Math.max(0, (nx * hx + ny * hy + nz * hz) / hLen);
+
+          const spec = Math.pow(nDotH, shine * 1.2) * (shine / 35.0);
+          const specColor = Math.min(255, spec * 255);
+
+          r = Math.min(255, r + specColor);
+          g = Math.min(255, g + specColor);
+          b = Math.min(255, b + specColor);
+
+          if (tintAmt > 0) {
+            r = Math.round(r * (1 - tintAmt) + (r * tr / 255) * tintAmt);
+            g = Math.round(g * (1 - tintAmt) + (g * tg / 255) * tintAmt);
+            b = Math.round(b * (1 - tintAmt) + (b * tb / 255) * tintAmt);
+          }
+
+          const maskAlpha = maskData[pIdx] / 255.0;
+          const edgeFade = Math.min(1.0, distMap[idx] * 0.95);
+          const finalAlpha = Math.round(255 * Math.min(maskAlpha, edgeFade));
+
+          out[pIdx] = Math.round(r);
+          out[pIdx + 1] = Math.round(g);
+          out[pIdx + 2] = Math.round(b);
+          out[pIdx + 3] = finalAlpha;
+        }
+      }
+
+      ctx.putImageData(outImg, 0, 0);
+    }
+
+    // Two-Way Event Bindings
+    textInput.addEventListener('input', render);
+    fontSelect.addEventListener('change', render);
+
+    fontSizeSlider.addEventListener('input', (e) => {
+      fontSizeVal.value = e.target.value;
+      render();
+    });
+    fontSizeVal.addEventListener('change', (e) => {
+      fontSizeSlider.value = e.target.value;
+      render();
+    });
+
+    bevelWidth.addEventListener('input', (e) => {
+      bevelWidthVal.value = `${e.target.value} px`;
+      render();
+    });
+    bevelHeight.addEventListener('input', (e) => {
+      bevelHeightVal.value = e.target.value;
+      render();
+    });
+    bevelHeightVal.addEventListener('change', (e) => {
+      bevelHeight.value = e.target.value;
+      render();
+    });
+    smoothness.addEventListener('input', (e) => {
+      smoothnessVal.value = e.target.value;
+      render();
+    });
+    smoothnessVal.addEventListener('change', (e) => {
+      smoothness.value = e.target.value;
+      render();
+    });
+    bevelProfileSelect.addEventListener('change', () => {
+      drawCurvePreview();
+      render();
+    });
+
+    envMapSelect.addEventListener('change', loadActiveMap);
+
+    lightAzimuth.addEventListener('input', (e) => {
+      updateLightingBallUI(parseInt(e.target.value, 10), parseInt(lightElevation.value, 10));
+      render();
+    });
+    lightElevation.addEventListener('input', (e) => {
+      updateLightingBallUI(parseInt(lightAzimuth.value, 10), parseInt(e.target.value, 10));
+      render();
+    });
+
+    shininess.addEventListener('input', (e) => {
+      shininessVal.value = `${e.target.value}%`;
+      render();
+    });
+    tintAmount.addEventListener('input', (e) => {
+      tintAmountVal.value = `${e.target.value}%`;
+      render();
+    });
+    tintColor.addEventListener('input', render);
+
+    exportBtn.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = 'EyeCandy_Studio_Render.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    });
+
+    // Zoom Controls
+    document.getElementById('zoomFit').addEventListener('click', () => {
+      canvas.style.transform = 'scale(1)';
+    });
+    document.getElementById('zoom100').addEventListener('click', () => {
+      canvas.style.transform = 'scale(1.25)';
+    });
+
+    // Mobile drawer toggle
+    const togglePresetsBtn = document.getElementById('togglePresetsDrawer');
+    const presetsDrawer = document.querySelector('.sidebar-presets');
+    if (togglePresetsBtn && presetsDrawer) {
+      togglePresetsBtn.addEventListener('click', () => {
+        presetsDrawer.classList.toggle('open');
+      });
+    }
+
+    // Keyboard Shortcuts: Cmd+S/Ctrl+S for Export, Cmd+R/Ctrl+R prevent accidentally losing session
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        exportBtn.click();
+      }
+    });
+
+    // Instagram Follow Gate Handling
+    const igGateOverlay = document.getElementById('igGateOverlay');
+    const igFollowLink = document.getElementById('igFollowLink');
+    const igUnlockedBtn = document.getElementById('igUnlockedBtn');
+    const igStatusNotice = document.getElementById('igStatusNotice');
+
+    const IG_STORAGE_KEY = 'eyecandy_ig_followed';
+
+    function checkInstagramGate() {
+      const isFollowed = localStorage.getItem(IG_STORAGE_KEY) === 'true';
+      if (isFollowed) {
+        igGateOverlay.classList.add('hidden');
+      } else {
+        igGateOverlay.classList.remove('hidden');
+      }
+    }
+
+    let hasClickedFollow = false;
+    igFollowLink.addEventListener('click', () => {
+      hasClickedFollow = true;
+      igStatusNotice.textContent = 'Thanks! Once you follow, click "Enter Studio".';
+      igStatusNotice.style.color = '#38bdf8';
+    });
+
+    igUnlockedBtn.addEventListener('click', () => {
+      if (!hasClickedFollow && localStorage.getItem(IG_STORAGE_KEY) !== 'true') {
+        igStatusNotice.textContent = 'Please tap "Follow on Instagram" first to support the creator!';
+        igStatusNotice.style.color = '#f43f5e';
+        return;
+      }
+      localStorage.setItem(IG_STORAGE_KEY, 'true');
+      igGateOverlay.classList.add('hidden');
+    });
+
+    checkInstagramGate();
+
+    // Startup Initialization
+    updateLightingBallUI(135, 45);
+    drawCurvePreview();
+    loadReflectionMapsList();
+    loadPresets();
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Dependencies
+node_modules/
+.DS_Store
+
+# REA reverse engineering workspace & intermediate binaries
+rea/
+.gemini/
+
+# System and logs
+*.log

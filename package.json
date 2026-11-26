@@ -1,0 +1,9 @@
+{
+  "name": "eye-candy-chrome-engine",
+  "version": "1.0.0",
+  "description": "Reverse engineered Eye Candy Chrome & Bevel rendering pipeline implementation",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

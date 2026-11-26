@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eye Candy Studio — High-Precision 3D Bevel & Optical Surface Engine</title>
+  <meta name="description" content="A browser-native recreation of Exposure Software's legendary Eye Candy procedural chrome, bevel, and equirectangular optical reflection engine.">
+  
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-base: #09090b;
+      --bg-elevated: #111115;
+      --bg-subtle: #18181f;
+      --border-subtle: #22222a;
+      --border-accent: #333342;
+      --text-primary: #f4f4f7;
+      --text-secondary: #a1a1b3;
+      --text-muted: #6b6b7e;
+      --accent-primary: #38bdf8;
+      --accent-gold: #f59e0b;
+      --accent-glow: rgba(56, 189, 248, 0.15);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Architectural Grid */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 64px 64px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Navigation */
+    nav {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      background: rgba(9, 9, 11, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 7px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-accent);
+      border-radius: 4px;
+      color: var(--text-secondary);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .btn-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--text-primary);
+      color: #000;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-nav:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(255, 255, 255, 0.15);
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 96px 32px 64px 32px;
+      text-align: center;
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 100px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--accent-primary);
+      margin-bottom: 28px;
+    }
+
+    .hero-title {
+      font-size: clamp(38px, 6vw, 68px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.08;
+      max-width: 980px;
+      margin: 0 auto 24px auto;
+      color: #ffffff;
+    }
+
+    .hero-title span {
+      background: linear-gradient(135deg, #ffffff 40%, #a1a1aa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 17px;
+      color: var(--text-secondary);
+      max-width: 660px;
+      margin: 0 auto 36px auto;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 64px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 26px;
+      border-radius: 8px;
+      text-decoration: none;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+      transition: all 0.2s;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 12px 24px;
+      border-radius: 8px;
+      border: 1px solid var(--border-accent);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      border-color: #55556a;
+    }
+
+    /* Live Interactive Showcase Frame */
+    .showcase-wrapper {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-accent);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+    }
+
+    .showcase-header {
+      background: #141418;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .window-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #2a2a34;
+    }
+
+    .window-dots span:nth-child(1) { background: #ef4444; }
+    .window-dots span:nth-child(2) { background: #f59e0b; }
+    .window-dots span:nth-child(3) { background: #10b981; }
+
+    .showcase-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .showcase-content {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: radial-gradient(circle at 50% 30%, #171720 0%, #0c0c10 100%);
+    }
+
+    /* Features Grid */
+    .section {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 96px 32px;
+    }
+
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent-primary);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+      color: #fff;
+    }
+
+    .section-desc {
+      font-size: 16px;
+      color: var(--text-secondary);
+      max-width: 620px;
+      margin-bottom: 56px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 28px;
+      transition: all 0.2s;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.4);
+    }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      margin-bottom: 20px;
+      color: var(--accent-primary);
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .card-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* Comparison / Architecture Section */
+    .arch-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-accent);
+      border-radius: 12px;
+      padding: 40px;
+      display: flex;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .arch-details {
+      flex: 1;
+    }
+
+    .arch-code {
+      flex: 1.2;
+      background: #09090b;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 20px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #a5b4fc;
+      line-height: 1.7;
+      overflow-x: auto;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      background: #060608;
+      padding: 64px 32px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-text {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .arch-card { flex-direction: column; gap: 24px; }
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <!-- Global Nav -->
+  <nav>
+    <a href="/landing" class="nav-brand">
+      <div class="brand-mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+          <path d="M2 12h20"></path>
+        </svg>
+      </div>
+      <span class="brand-title">Eye Candy Studio</span>
+      <span class="brand-badge">v7.0 Web</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#presets">Presets Library</a>
+      <a href="#engine">The Mathematical Engine</a>
+      <a href="https://www.instagram.com/thir3tythree/" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; color: #f43f5e;" title="Follow creator on Instagram">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+        <span>@thir3tythree</span>
+      </a>
+      <a href="/studio" class="btn-nav">Launch Studio App &rarr;</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="pill-tag">
+      <span>●</span> 2D Vector Distance Propagation &bull; Equirectangular Optics
+    </div>
+
+    <h1 class="hero-title">
+      Optical Chrome, Bevels &amp;<br>
+      <span>Pure Procedural Surfaces</span>
+    </h1>
+
+    <p class="hero-subtitle">
+      A faithful modern web reconstruction of Exposure Software's legendary Eye Candy engine. Render photo-accurate metallic chrome, chiseled bevels, and equirectangular horizons directly in the browser.
+    </p>
+
+    <div class="hero-actions">
+      <a href="/studio" class="btn-primary">
+        <span>Launch Studio Application</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+      </a>
+      <a href="#engine" class="btn-secondary">
+        <span>Read Technical Specs</span>
+      </a>
+    </div>
+
+    <!-- Live Preview Showcase -->
+    <div class="showcase-wrapper">
+      <div class="showcase-header">
+        <div class="window-dots">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="showcase-title">Eye Candy 7 &bull; Realtime Vector Canvas Renderer</div>
+        <div style="font-size: 11px; color: #38bdf8;">1440 &times; 880 HiDPI</div>
+      </div>
+      <div class="showcase-content">
+        <canvas id="heroCanvas" width="960" height="380" style="max-width: 100%; border-radius: 8px; box-shadow: 0 16px 36px rgba(0,0,0,0.8);"></canvas>
+      </div>
+    </div>
+  </header>
+
+  <!-- Key Capabilities Grid -->
+  <section class="section" id="features">
+    <div class="section-eyebrow">Production Engine Capabilities</div>
+    <h2 class="section-title">Built for Precision Graphic Designers</h2>
+    <p class="section-desc">Rebuilt from native disassembly with complete fidelity: no generic web filters, no CSS hacks, just pure ray-reflected normal vectors.</p>
+
+    <div class="grid-3">
+      <div class="feature-card">
+        <div class="card-icon">&Xi;</div>
+        <h3 class="card-title">Vector Distance Transform</h3>
+        <p class="card-desc">Continuous 8-point vector field propagation eliminates stepped ridges and polygonal artifacts across delicate typographic curves.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="card-icon">&infin;</div>
+        <h3 class="card-title">46 Real Reflection Maps</h3>
+        <p class="card-desc">Extracted authentic Alien Skin environment captures: Nature, Road Glare, Bumper, Steel, and Sunset horizons sampled with subpixel bilinear filtering.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="card-icon">&fnof;</div>
+        <h3 class="card-title">16 Bevel Profile Curves</h3>
+        <p class="card-desc">Exact trigonometric transfer functions: Spherical Round, Crisp Chiseled, Multi-tier Cliff, Smooth Rim, and Carved Stone profiles.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="card-icon">&Theta;</div>
+        <h3 class="card-title">3D Directional LightingBall</h3>
+        <p class="card-desc">Interactive polar ball controller to position azimuth and elevation vectors dynamically with Blinn-Phong specular energy conservation.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="card-icon">&Delta;</div>
+        <h3 class="card-title">PNG & Custom Vector Logos</h3>
+        <p class="card-desc">Process any transparent PNG graphic, brandmark, or custom font file (.ttf, .otf, .woff, .woff2, .fml) with instant 3D depth extraction.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="card-icon">&copy;</div>
+        <h3 class="card-title">57 Factory Presets</h3>
+        <p class="card-desc">Instant 1-click application of all authentic Eye Candy 7 factory presets across Chrome, Liquid, Outside Bevel, Steel, and Textured categories.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Technical Architecture -->
+  <section class="section" id="engine" style="padding-top: 0;">
+    <div class="section-eyebrow">Mathematical Pipeline</div>
+    <h2 class="section-title">How The Surface Shading Operates</h2>
+    <p class="section-desc">From alpha mask to high-luminance metallic chrome in under 30 milliseconds.</p>
+
+    <div class="arch-card">
+      <div class="arch-details">
+        <h3 style="font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 12px;">Equirectangular Polar Optics</h3>
+        <p style="font-size: 14.5px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px;">
+          Rather than flattening reflections onto a 2D plane, surface normals \(\mathbf{N}\) reflect the eye vector \(\mathbf{V} = (0,0,1)\) into 3D spherical polar coordinates \(\theta\) (longitude) and \(\phi\) (latitude).
+        </p>
+        <div style="font-family: var(--font-mono); font-size: 12px; color: var(--accent-primary);">
+          &bull; R = 2(N &bull; V)N - V<br>
+          &bull; &theta; = atan2(Rx, -Rz)<br>
+          &bull; &phi; = asin(Ry)<br>
+          &bull; Fresnel: F0 + (1 - F0)(1 - N &bull; V)^4
+        </div>
+      </div>
+      <div class="arch-code">
+// Surface Normal Gradient derivation
+const len = Math.sqrt(dzdx * dzdx + dzdy * dzdy + 1.0);
+const nx = -dzdx / len;
+const ny = -dzdy / len;
+const nz = 1.0 / len;
+
+// Equirectangular horizon mapping
+const rx = 2 * nz * nx;
+const ry = 2 * nz * ny;
+const rz = 2 * nz * nz - 1.0;
+const theta = Math.atan2(rx, -rz);
+const phi = Math.asin(Math.max(-1, Math.min(1, ry)));
+const u = (theta / (2.0 * Math.PI) + 0.5);
+const v = (0.5 - phi / Math.PI);
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-text">
+        Eye Candy Studio Web Engine &bull; Reconstructed for precision browser graphics. &bull; Follow <a href="https://www.instagram.com/thir3tythree/" target="_blank" rel="noopener noreferrer" style="color: #f43f5e; text-decoration: none; font-weight: 600;">@thir3tythree</a>
+      </div>
+      <div>
+        <a href="/studio" class="btn-nav">Open Creative Suite &rarr;</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Hero Canvas Renderer -->
+  <script>
+    const heroCanvas = document.getElementById('heroCanvas');
+    const hctx = heroCanvas.getContext('2d');
+
+    // Load Cliff map and render a showcase hero title
+    const img = new Image();
+    img.onload = () => {
+      const w = heroCanvas.width;
+      const h = heroCanvas.height;
+
+      // Draw map onto offscreen texture
+      const off = document.createElement('canvas');
+      off.width = 512; off.height = 512;
+      const offCtx = off.getContext('2d');
+      offCtx.drawImage(img, 0, 0, 512, 512);
+      const envData = offCtx.getImageData(0, 0, 512, 512).data;
+
+      // Draw text mask
+      const mCanvas = document.createElement('canvas');
+      mCanvas.width = w; mCanvas.height = h;
+      const mctx = mCanvas.getContext('2d');
+      mctx.fillStyle = '#000';
+      mctx.fillRect(0, 0, w, h);
+      mctx.fillStyle = '#fff';
+      mctx.font = '900 130px -apple-system, Impact, sans-serif';
+      mctx.textAlign = 'center';
+      mctx.textBaseline = 'middle';
+      mctx.fillText('CHROME', w / 2, h / 2);
+
+      const mask = mctx.getImageData(0, 0, w, h).data;
+      const isInside = new Uint8Array(w * h);
+      const dist = new Float32Array(w * h);
+      const INF = 999999;
+      for (let i = 0; i < w * h; i++) {
+        isInside[i] = mask[i * 4] > 128 ? 1 : 0;
+        dist[i] = isInside[i] ? INF : 0;
+      }
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const idx = y * w + x;
+          if (isInside[idx]) dist[idx] = Math.min(dist[idx], dist[idx - 1] + 1, dist[idx - w] + 1, dist[idx - w - 1] + 1.414);
+        }
+      }
+      for (let y = h - 2; y >= 1; y--) {
+        for (let x = w - 2; x >= 1; x--) {
+          const idx = y * w + x;
+          if (isInside[idx]) dist[idx] = Math.min(dist[idx], dist[idx + 1] + 1, dist[idx + w] + 1, dist[idx + w + 1] + 1.414);
+        }
+      }
+
+      const out = hctx.createImageData(w, h);
+      const outData = out.data;
+      const bevelMax = 32;
+
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const idx = y * w + x;
+          const pIdx = idx * 4;
+          if (!isInside[idx]) continue;
+
+          const normD = Math.min(dist[idx] / bevelMax, 1.0);
+          const height = Math.sin(normD * Math.PI * 0.5) * bevelMax;
+
+          const dHdx = (dist[idx + 1] - dist[idx - 1]) * 0.5;
+          const dHdy = (dist[idx + w] - dist[idx - w]) * 0.5;
+          const len = Math.sqrt(dHdx * dHdx + dHdy * dHdy + 1.0);
+          const nx = -dHdx / len;
+          const ny = -dHdy / len;
+          const nz = 1.0 / len;
+
+          const rx = 2 * nz * nx;
+          const ry = 2 * nz * ny;
+          const rz = 2 * nz * nz - 1.0;
+          const theta = Math.atan2(rx, -rz);
+          const phi = Math.asin(Math.max(-1, Math.min(1, ry)));
+          const u = Math.floor((theta / (2.0 * Math.PI) + 0.5) * 511);
+          const v = Math.floor((0.5 - phi / Math.PI) * 511);
+
+          const eIdx = (v * 512 + u) * 4;
+          outData[pIdx] = envData[eIdx];
+          outData[pIdx + 1] = envData[eIdx + 1];
+          outData[pIdx + 2] = envData[eIdx + 2];
+          outData[pIdx + 3] = 255;
+        }
+      }
+      hctx.putImageData(out, 0, 0);
+    };
+    img.src = '/maps/Nature%20-%20Cliff.jpg';
+  </script>
+</body>
+</html>
