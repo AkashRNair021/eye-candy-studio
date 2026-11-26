@@ -29,11 +29,9 @@ A browser-based 3D chrome, bevel, and optical reflection engine inspired by clas
    node server.js
    ```
 
-3. Open your browser:
-   - **Landing Page**: [http://localhost:3000](http://localhost:3000)
-   - **Studio App**: [http://localhost:3000/studio](http://localhost:3000/studio)
-
-## Tech Stack
+3. Run your browser:
+   [
+](https://eye-candy-studio-puce.vercel.app)## Tech Stack
 
 - Native Node.js HTTP server
 - HTML5 Canvas & 2D Context API
